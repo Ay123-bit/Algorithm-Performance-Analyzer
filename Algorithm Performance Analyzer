@@ -1,0 +1,459 @@
+#include <iostream>
+#include <vector>
+#include <algorithm>
+#include <chrono>
+#include <fstream>
+#include <cstdlib>
+#include <ctime>
+
+using namespace std;
+using namespace std::chrono;
+
+// ================= GLOBAL =================
+vector<int> dataset;
+vector<int> lastSorted;
+
+long long comparisons = 0;
+long long swaps = 0;
+
+// ================= REPORT STRUCT =================
+struct Stats {
+    string name;
+    long long comparisons;
+    long long swaps;
+    long long timeMicro;
+    string sortedArray;
+};
+
+vector<Stats> report;
+
+// ================= RESET =================
+void resetMetrics() {
+    comparisons = 0;
+    swaps = 0;
+}
+
+// ================= SWAP =================
+void mySwap(int &a, int &b) {
+    swaps++;
+    swap(a, b);
+}
+
+// ================= ARRAY TO STRING =================
+string arrayToString(const vector<int>& arr) {
+    string s = "";
+    for (int i = 0; i < (int)arr.size(); i++) {
+        s += to_string(arr[i]);
+        if (i != (int)arr.size() - 1)
+            s += "|";
+    }
+    return s;
+}
+
+// ================= RANDOM DATASET =================
+void generateDataset() {
+    int n;
+    cout << "Enter dataset size: ";
+    cin >> n;
+
+    dataset.clear();
+
+    for (int i = 0; i < n; i++)
+        dataset.push_back(rand() % 10000);
+
+    cout << "Random dataset generated.\n";
+
+    report.push_back({
+        "Random Dataset",
+        0,
+        0,
+        0,
+        arrayToString(dataset)
+    });
+}
+
+// ================= MANUAL DATASET (NEW) =================
+void manualDataset() {
+    int n;
+    cout << "Enter dataset size: ";
+    cin >> n;
+
+    dataset.clear();
+
+    cout << "Enter " << n << " elements:\n";
+
+    for (int i = 0; i < n; i++) {
+        int x;
+        cin >> x;
+        dataset.push_back(x);
+    }
+
+    cout << "Manual dataset loaded.\n";
+
+    report.push_back({
+        "Manual Dataset",
+        0,
+        0,
+        0,
+        arrayToString(dataset)
+    });
+}
+
+// ================= DISPLAY =================
+void displayDataset() {
+    if (dataset.empty()) {
+        cout << "Dataset is empty!\n";
+        return;
+    }
+
+    for (int i = 0; i < min((int)dataset.size(), 100); i++)
+        cout << dataset[i] << " ";
+
+    cout << "\n";
+}
+
+void displaySortedArray() {
+    if (lastSorted.empty()) {
+        cout << "No sorted data available!\n";
+        return;
+    }
+
+    for (int i = 0; i < min((int)lastSorted.size(), 100); i++)
+        cout << lastSorted[i] << " ";
+
+    cout << "\n";
+}
+
+// ================= BUBBLE SORT =================
+vector<int> bubbleSort(vector<int> arr) {
+    resetMetrics();
+    auto start = high_resolution_clock::now();
+
+    for (int i = 0; i < (int)arr.size() - 1; i++) {
+        for (int j = 0; j < (int)arr.size() - i - 1; j++) {
+            comparisons++;
+            if (arr[j] > arr[j + 1])
+                mySwap(arr[j], arr[j + 1]);
+        }
+    }
+
+    auto end = high_resolution_clock::now();
+
+    lastSorted = arr;
+
+    report.push_back({
+        "Bubble Sort",
+        comparisons,
+        swaps,
+        duration_cast<microseconds>(end - start).count(),
+        arrayToString(arr)
+    });
+
+    return arr;
+}
+
+// ================= SELECTION SORT =================
+vector<int> selectionSort(vector<int> arr) {
+    resetMetrics();
+    auto start = high_resolution_clock::now();
+
+    for (int i = 0; i < (int)arr.size() - 1; i++) {
+        int minIdx = i;
+
+        for (int j = i + 1; j < (int)arr.size(); j++) {
+            comparisons++;
+            if (arr[j] < arr[minIdx])
+                minIdx = j;
+        }
+
+        if (minIdx != i)
+            mySwap(arr[i], arr[minIdx]);
+    }
+
+    auto end = high_resolution_clock::now();
+
+    lastSorted = arr;
+
+    report.push_back({
+        "Selection Sort",
+        comparisons,
+        swaps,
+        duration_cast<microseconds>(end - start).count(),
+        arrayToString(arr)
+    });
+
+    return arr;
+}
+
+// ================= INSERTION SORT =================
+vector<int> insertionSort(vector<int> arr) {
+    resetMetrics();
+    auto start = high_resolution_clock::now();
+
+    for (int i = 1; i < (int)arr.size(); i++) {
+        int key = arr[i];
+        int j = i - 1;
+
+        while (j >= 0 && arr[j] > key) {
+            comparisons++;
+            arr[j + 1] = arr[j];
+            swaps++;
+            j--;
+        }
+        arr[j + 1] = key;
+    }
+
+    auto end = high_resolution_clock::now();
+
+    lastSorted = arr;
+
+    report.push_back({
+        "Insertion Sort",
+        comparisons,
+        swaps,
+        duration_cast<microseconds>(end - start).count(),
+        arrayToString(arr)
+    });
+
+    return arr;
+}
+
+// ================= MERGE SORT =================
+void merge(vector<int>& arr, int l, int m, int r) {
+    vector<int> temp;
+
+    int i = l, j = m + 1;
+
+    while (i <= m && j <= r) {
+        comparisons++;
+        if (arr[i] <= arr[j])
+            temp.push_back(arr[i++]);
+        else
+            temp.push_back(arr[j++]);
+    }
+
+    while (i <= m) temp.push_back(arr[i++]);
+    while (j <= r) temp.push_back(arr[j++]);
+
+    for (int k = 0; k < (int)temp.size(); k++) {
+        arr[l + k] = temp[k];
+        swaps++;
+    }
+}
+
+void mergeSort(vector<int>& arr, int l, int r) {
+    if (l >= r) return;
+
+    int m = (l + r) / 2;
+    mergeSort(arr, l, m);
+    mergeSort(arr, m + 1, r);
+    merge(arr, l, m, r);
+}
+
+void mergeAnalysis() {
+    vector<int> temp = dataset;
+    resetMetrics();
+
+    auto start = high_resolution_clock::now();
+
+    mergeSort(temp, 0, temp.size() - 1);
+
+    auto end = high_resolution_clock::now();
+
+    lastSorted = temp;
+
+    report.push_back({
+        "Merge Sort",
+        comparisons,
+        swaps,
+        duration_cast<microseconds>(end - start).count(),
+        arrayToString(temp)
+    });
+}
+
+// ================= QUICK SORT =================
+int partition(vector<int>& arr, int low, int high) {
+    int pivot = arr[high];
+    int i = low - 1;
+
+    for (int j = low; j < high; j++) {
+        comparisons++;
+        if (arr[j] < pivot) {
+            i++;
+            mySwap(arr[i], arr[j]);
+        }
+    }
+
+    mySwap(arr[i + 1], arr[high]);
+    return i + 1;
+}
+
+void quickSort(vector<int>& arr, int low, int high) {
+    if (low < high) {
+        int pi = partition(arr, low, high);
+        quickSort(arr, low, pi - 1);
+        quickSort(arr, pi + 1, high);
+    }
+}
+
+void quickAnalysis() {
+    vector<int> temp = dataset;
+    resetMetrics();
+
+    auto start = high_resolution_clock::now();
+
+    quickSort(temp, 0, temp.size() - 1);
+
+    auto end = high_resolution_clock::now();
+
+    lastSorted = temp;
+
+    report.push_back({
+        "Quick Sort",
+        comparisons,
+        swaps,
+        duration_cast<microseconds>(end - start).count(),
+        arrayToString(temp)
+    });
+}
+
+// ================= SEARCH =================
+void linearSearch() {
+    int key;
+    cout << "Enter key: ";
+    cin >> key;
+
+    resetMetrics();
+    auto start = high_resolution_clock::now();
+
+    for (int i = 0; i < (int)dataset.size(); i++) {
+        comparisons++;
+        if (dataset[i] == key) {
+            auto end = high_resolution_clock::now();
+
+            report.push_back({"Linear Search", comparisons, swaps,
+                duration_cast<microseconds>(end - start).count(), "-"});
+
+            cout << "Found at index " << i << "\n";
+            return;
+        }
+    }
+
+    auto end = high_resolution_clock::now();
+
+    report.push_back({"Linear Search", comparisons, swaps,
+        duration_cast<microseconds>(end - start).count(), "-"});
+
+    cout << "Not found\n";
+}
+
+void binarySearch() {
+    vector<int> temp = dataset;
+    sort(temp.begin(), temp.end());
+
+    int key;
+    cout << "Enter key: ";
+    cin >> key;
+
+    resetMetrics();
+    auto start = high_resolution_clock::now();
+
+    int l = 0, r = temp.size() - 1;
+
+    while (l <= r) {
+        int mid = (l + r) / 2;
+        comparisons++;
+
+        if (temp[mid] == key) {
+            auto end = high_resolution_clock::now();
+
+            report.push_back({"Binary Search", comparisons, swaps,
+                duration_cast<microseconds>(end - start).count(), "-"});
+
+            cout << "Found at index " << mid << "\n";
+            return;
+        }
+        else if (temp[mid] < key)
+            l = mid + 1;
+        else
+            r = mid - 1;
+    }
+
+    auto end = high_resolution_clock::now();
+
+    report.push_back({"Binary Search", comparisons, swaps,
+        duration_cast<microseconds>(end - start).count(), "-"});
+
+    cout << "Not found\n";
+}
+
+// ================= CSV EXPORT =================
+void exportCSV() {
+    ofstream file("report.csv");
+
+    file << "Algorithm,Comparisons,Swaps,Time(microseconds),SortedArray\n";
+
+    for (auto &r : report) {
+        file << r.name << ","
+             << r.comparisons << ","
+             << r.swaps << ","
+             << r.timeMicro << ","
+             << r.sortedArray << "\n";
+    }
+
+    file.close();
+
+    cout << "CSV exported successfully!\n";
+}
+
+// ================= MENU =================
+void menu() {
+    cout << "\n===== ALGORITHM ANALYZER =====\n";
+    cout << "1. Generate Dataset\n";
+    cout << "2. Manual Dataset Input\n";
+    cout << "3. View Dataset\n";
+    cout << "4. Bubble Sort\n";
+    cout << "5. Selection Sort\n";
+    cout << "6. Insertion Sort\n";
+    cout << "7. Merge Sort\n";
+    cout << "8. Quick Sort\n";
+    cout << "9. Linear Search\n";
+    cout << "10. Binary Search\n";
+    cout << "11. Export CSV\n";
+    cout << "12. View Sorted Array\n";
+    cout << "13. Exit\n";
+    cout << "Enter choice: ";
+}
+
+// ================= MAIN =================
+int main() {
+    srand(time(0));
+
+    int choice;
+
+    while (true) {
+        menu();
+        cin >> choice;
+
+        switch (choice) {
+            case 1: generateDataset(); break;
+            case 2: manualDataset(); break;
+            case 3: displayDataset(); break;
+            case 4: bubbleSort(dataset); break;
+            case 5: selectionSort(dataset); break;
+            case 6: insertionSort(dataset); break;
+            case 7: mergeAnalysis(); break;
+            case 8: quickAnalysis(); break;
+            case 9: linearSearch(); break;
+            case 10: binarySearch(); break;
+            case 11: exportCSV(); break;
+            case 12: displaySortedArray(); break;
+            case 13: return 0;
+            default: cout << "Invalid choice!\n";
+        }
+    }
+}
+/*
+g++ an.cpp -o an
+.\an.exe
+*/
