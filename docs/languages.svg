@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="58" viewBox="0 0 700 58" role="img" aria-labelledby="title desc">
+  <title id="title">Programming language distribution</title>
+  <desc id="desc">Python 38.7%, HTML 20.7%, JavaScript 20.0%, C++ 19.4%, CMake 1.2%</desc>
+  <defs><clipPath id="bar"><rect x="0" y="4" width="700" height="16" rx="8"/></clipPath></defs>
+  <g clip-path="url(#bar)">
+    <rect x="0.00" y="4" width="270.66" height="16" fill="#3572A5"/>
+    <rect x="270.66" y="4" width="144.76" height="16" fill="#e34c26"/>
+    <rect x="415.42" y="4" width="140.06" height="16" fill="#f1e05a"/>
+    <rect x="555.48" y="4" width="135.80" height="16" fill="#f34b7d"/>
+    <rect x="691.29" y="4" width="8.71" height="16" fill="#da3434"/>
+  </g>
+  <g font-family="Verdana, DejaVu Sans, sans-serif" font-size="13" fill="#737b85">
+    <circle cx="7" cy="43" r="6" fill="#3572A5"/><text x="19" y="48">Python 38.7%</text>
+    <circle cx="147" cy="43" r="6" fill="#e34c26"/><text x="159" y="48">HTML 20.7%</text>
+    <circle cx="287" cy="43" r="6" fill="#f1e05a"/><text x="299" y="48">JavaScript 20.0%</text>
+    <circle cx="427" cy="43" r="6" fill="#f34b7d"/><text x="439" y="48">C++ 19.4%</text>
+    <circle cx="567" cy="43" r="6" fill="#da3434"/><text x="579" y="48">CMake 1.2%</text>
+  </g>
+</svg>

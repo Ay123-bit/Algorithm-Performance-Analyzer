@@ -1,5 +1,9 @@
 # Algorithm Performance Analyzer
 
+![Language distribution chart](docs/languages.svg)
+
+Language distribution is a snapshot of the [GitHub language statistics](https://api.github.com/repos/Ay123-bit/Algorithm-Performance-Analyzer/languages), measured in code bytes.
+
 An offline dashboard for comparing sorting and searching algorithms. A C++17 engine measures operations and runtime, while a dependency-free Python server serves the dashboard on localhost.
 
 ## Features
