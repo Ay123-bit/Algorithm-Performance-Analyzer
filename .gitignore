@@ -1,0 +1,7 @@
+/build/
+/cmake-build-*/
+__pycache__/
+*.py[cod]
+*.exe
+report.csv
+.venv/

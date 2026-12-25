@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101725">
+  <title>Algorithm Performance Analyzer</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 23V15m7 8V9m8 14V5m7 18V12"/></svg></div><div><strong>Algorithm Analyzer</strong><small>Performance workspace</small></div></div>
+    <div class="status"><span class="dot"></span> Local C++ engine</div>
+  </header>
+  <main>
+    <section class="intro"><div><div class="eyebrow">COMPUTER SCIENCE / BENCHMARKS</div><h1>Algorithm performance</h1><p>Configure a dataset, compare algorithms and inspect the results.</p></div><button id="export" class="secondary" disabled>Export CSV <span aria-hidden="true">↓</span></button></section>
+    <div class="workspace">
+      <aside class="panel controls">
+        <div class="panel-heading"><div><div class="eyebrow">CONFIGURATION</div><h2>Experiment setup</h2></div><span class="icon-box" aria-hidden="true">⚙</span></div>
+        <form id="config">
+          <label for="pattern">Dataset distribution</label>
+          <select id="pattern"><option value="random">Random</option><option value="sorted">Sorted</option><option value="reversed">Reverse sorted</option><option value="nearly">Nearly sorted</option><option value="duplicates">Many duplicates</option><option value="manual">Custom values</option></select>
+          <div id="generated">
+            <div class="split"><div><label for="size">Dataset size</label><input id="size" type="number" min="1" max="10000" value="1000" required></div><div><label for="seed">Seed</label><input id="seed" type="number" min="0" max="2147483647" value="42" required></div></div>
+          </div>
+          <div id="custom" hidden><label for="values">Integer values</label><textarea id="values" rows="4" placeholder="12, 5, 8, 3"></textarea></div>
+          <div class="split"><div><label for="runs">Runs</label><select id="runs"><option>1</option><option selected>3</option><option>5</option><option>7</option></select></div><div><label for="key">Search key</label><input id="key" type="number" min="-2147483648" max="2147483647" value="42" required></div></div>
+          <fieldset><legend>Sorting algorithms</legend><div class="checks">
+            <label><input type="checkbox" name="algo" value="bubble" checked> Bubble</label><label><input type="checkbox" name="algo" value="selection"> Selection</label>
+            <label><input type="checkbox" name="algo" value="insertion"> Insertion</label><label><input type="checkbox" name="algo" value="merge" checked> Merge</label>
+            <label><input type="checkbox" name="algo" value="quick" checked> Quick</label>
+          </div></fieldset>
+          <fieldset><legend>Searching algorithms</legend><div class="checks"><label><input type="checkbox" name="algo" value="linear"> Linear</label><label><input type="checkbox" name="algo" value="binary"> Binary</label></div></fieldset>
+          <button type="submit" id="run" class="primary"><span aria-hidden="true">▶</span> Run benchmark</button>
+          <p id="error" class="error" role="alert" hidden></p>
+          <p class="hint">Bubble, selection and insertion support up to 3,000 values.</p>
+        </form>
+      </aside>
+      <section class="results" aria-label="Benchmark results">
+        <div class="summary" id="summary"><div class="stat"><span>Dataset size</span><strong id="stat-size">—</strong><small>Input values</small></div><div class="stat"><span>Algorithms</span><strong id="stat-count">—</strong><small>Compared</small></div><div class="stat"><span>Fastest runtime</span><strong id="stat-fast">—</strong><small id="stat-name">Awaiting results</small></div></div>
+        <div class="panel chart-panel"><div class="panel-heading"><div><div class="eyebrow">COMPARISON</div><h2>Performance chart</h2></div><select id="metric" aria-label="Chart metric"><option value="elapsed_ns">Runtime</option><option value="comparisons">Comparisons</option><option value="writes">Writes</option></select></div><div id="chart" class="chart" aria-live="polite"><p class="empty">Run a benchmark to see results.</p></div></div>
+        <div class="panel table-panel"><div class="panel-heading"><div><div class="eyebrow">MEASUREMENTS</div><h2>Result details</h2></div></div><div class="table-wrap"><table><thead><tr><th>Algorithm</th><th>Runtime</th><th>Comparisons</th><th>Swaps</th><th>Writes</th><th>Found index</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">No results yet.</td></tr></tbody></table></div></div>
+        <div class="panel preview-panel"><div class="panel-heading"><div><div class="eyebrow">DATA INSPECTOR</div><h2>Dataset preview</h2></div><select id="preview-select" aria-label="Preview dataset or result"><option value="input">Input data</option></select></div><div id="preview" class="preview">No data yet.</div><p class="hint">Preview shows the first 100 values. Binary search uses a sorted copy.</p></div>
+      </section>
+    </div>
+    <footer>Algorithm Performance Analyzer <span>•</span> C++17 engine · Python local server</footer>
+  </main>
+</body>
+</html>
